@@ -15,5 +15,11 @@ export const sequelize =
         dialect: 'mysql',
         logging: false,
         define: { timestamps: false },
-        dialectOptions: { charset: 'utf8mb4' },
+        dialectOptions: {
+          charset: 'utf8mb4',
+          // MySQL 8.4 uses caching_sha2_password. Inside the local Docker network
+          // (and for local development) retrieving the server RSA key over plain
+          // TCP lets Sequelize authenticate before the password cache is warmed.
+          allowPublicKeyRetrieval: true,
+        },
       });

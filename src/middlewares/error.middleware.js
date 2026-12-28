@@ -4,6 +4,12 @@ function notFound(req, res) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(error, _req, res, _next) {
+  if (error.name === 'TokenExpiredError' || error.name === 'JsonWebTokenError') {
+    return res.status(401).json({ message: 'Пользователь не авторизован!' });
+  }
+  if (error.message && /size limit|too large|размер файла/i.test(error.message)) {
+    return res.status(413).json({ message: 'Размер файла не должен превышать 5 МБ' });
+  }
   if (error.name === 'SequelizeUniqueConstraintError') {
     return res.status(409).json({
       message: 'A record with the same unique value already exists',

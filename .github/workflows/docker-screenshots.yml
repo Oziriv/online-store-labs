@@ -1,0 +1,95 @@
+name: Docker labs screenshots
+
+on:
+  push:
+    branches:
+      - screenshots-ci
+    paths:
+      - ".github/workflows/docker-screenshots.yml"
+      - "ci/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  docker-screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --quiet Pillow
+
+      - name: Create log directory
+        run: mkdir -p ci/logs
+
+      - name: Docker lab 1 - images and containers
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh lab1-containers 2>&1 | tee ci/logs/lab1-containers.log
+
+      - name: Docker lab 1 - ports and cleanup
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh lab1-ports 2>&1 | tee ci/logs/lab1-ports.log
+
+      - name: Docker lab 2 - Flask basic
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh lab2-flask 2>&1 | tee ci/logs/lab2-flask.log
+
+      - name: Docker lab 2 - Flask optimized
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh lab2-optimized 2>&1 | tee ci/logs/lab2-optimized.log
+
+      - name: Docker lab 2 - Go multi-stage
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh lab2-go 2>&1 | tee ci/logs/lab2-go.log
+
+      - name: Docker Compose stack
+        run: |
+          set -o pipefail
+          bash ci/run-demo.sh compose 2>&1 | tee ci/logs/compose-stack.log
+
+      - name: Render screenshots from real logs
+        if: always()
+        run: python ci/render_terminal.py ci/spec.json
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-labs-screenshots
+          path: |
+            ci-screenshots/
+            ci/logs/
+          if-no-files-found: warn
+
+      - name: Commit screenshots to the CI branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-screenshots
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to commit"
+          else
+            git commit -m "ci: add Docker lab result screenshots [skip ci]"
+            git push
+          fi
+
+      - name: Cleanup Docker resources
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans || true
+          docker rm -f my-nginx nginx2 flask-app flask-app-optimized golab || true

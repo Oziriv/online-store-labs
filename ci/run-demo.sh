@@ -134,9 +134,19 @@ case "${1:-}" in
     run curl -sS http://localhost:3000/health
     printf '\n\n'
     printf '$ curl -sS http://localhost:3000/api/products | python3 (сводка)\n'
-    curl -sS http://localhost:3000/api/products | python3 -c 'import json,sys; data=json.load(sys.stdin); print("Получено товаров:", len(data)); [print(f"  #{p[\"id\"]} {p[\"name\"]} — {p[\"price\"]} ₽, склад: {p[\"stock_quantity\"]}") for p in data]'
+    curl -sS http://localhost:3000/api/products | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+print("Получено товаров:", len(data))
+for product in data:
+    print("  #{} {} — {} ₽, склад: {}".format(product["id"], product["name"], product["price"], product["stock_quantity"]))
+'
     printf '\n$ curl -sS -X POST http://localhost:3000/api/users/login (сокращённый вывод)\n'
-    curl -sS -X POST http://localhost:3000/api/users/login -H 'Content-Type: application/json' -d '{"email":"admin@online-store.local","password":"Admin12345"}' | python3 -c 'import json,sys; data=json.load(sys.stdin); print(json.dumps({"user": data["user"], "token": data["token"][:24] + "…"}, ensure_ascii=False, indent=2))'
+    curl -sS -X POST http://localhost:3000/api/users/login -H 'Content-Type: application/json' -d '{"email":"admin@online-store.local","password":"Admin12345"}' | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+print(json.dumps({"user": data["user"], "token": data["token"][:24] + "…"}, ensure_ascii=False, indent=2))
+'
     run docker compose logs --tail=12 app
     run docker compose down -v
     ;;

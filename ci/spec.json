@@ -1,0 +1,44 @@
+[
+  {
+    "log": "ci/logs/lab1-containers.log",
+    "out": "ci-screenshots/docker-lab-1/01-images-and-containers.png",
+    "eyebrow": "Docker · Лабораторная работа 1",
+    "title": "Образы Docker и управление контейнерами",
+    "subtitle": "Фактический запуск на GitHub Actions runner: загрузка образов, запуск Ubuntu и Nginx, проверка HTTP-ответа и журналов контейнера."
+  },
+  {
+    "log": "ci/logs/lab1-ports.log",
+    "out": "ci-screenshots/docker-lab-1/02-nginx-port-forwarding.png",
+    "eyebrow": "Docker · Лабораторная работа 1",
+    "title": "Проброс портов и удаление контейнеров",
+    "subtitle": "Два контейнера Nginx опубликованы на разных портах; показаны ответы HTTP 200, команда docker port, остановка и удаление контейнеров."
+  },
+  {
+    "log": "ci/logs/lab2-flask.log",
+    "out": "ci-screenshots/docker-lab-2/01-flask-basic-dockerfile.png",
+    "eyebrow": "Docker · Лабораторная работа 2",
+    "title": "Flask: базовый Dockerfile",
+    "subtitle": "Сборка образа myflask:v1 из python:3.11, запуск контейнера, запросы к / и /health, просмотр журналов."
+  },
+  {
+    "log": "ci/logs/lab2-optimized.log",
+    "out": "ci-screenshots/docker-lab-2/02-flask-optimized-dockerfile.png",
+    "eyebrow": "Docker · Лабораторная работа 2",
+    "title": "Flask: оптимизированный Dockerfile",
+    "subtitle": "Образ на python:3.11-slim с установкой без кэша и запуском от непривилегированного пользователя appuser; сравнение размеров образов."
+  },
+  {
+    "log": "ci/logs/lab2-go.log",
+    "out": "ci-screenshots/docker-lab-2/03-go-multistage.png",
+    "eyebrow": "Docker · Лабораторная работа 2",
+    "title": "Go: multi-stage сборка",
+    "subtitle": "Компиляция статического бинарника в golang:1.21-alpine и перенос только результата в минимальный alpine:3.18."
+  },
+  {
+    "log": "ci/logs/compose-stack.log",
+    "out": "ci-screenshots/express-lab-3/07-docker-compose-services.png",
+    "eyebrow": "Express · Лабораторная работа №3",
+    "title": "Docker Compose: приложение, MySQL, Adminer и Mailpit",
+    "subtitle": "Стек собран и запущен одной командой docker compose up -d --build. Показаны статусы сервисов, health-check, товары из MySQL и вход администратора."
+  }
+]

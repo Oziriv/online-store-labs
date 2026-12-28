@@ -24,7 +24,8 @@ case "${1:-}" in
     run docker pull -q nginx:latest
     run docker pull -q python:3.11-slim
     run docker pull -q redis:alpine
-    run docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
+    printf '\n$ docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}" | grep -E "ubuntu|nginx|python|redis"\n'
+    docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}" | grep -E '^(REPOSITORY|ubuntu|nginx|python|redis)[[:space:]]'
 
     say "Запуск Ubuntu и Nginx"
     run docker run --rm ubuntu:22.04 bash -lc 'cat /etc/os-release | head -n 4; echo "user: $(whoami)"'

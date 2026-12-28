@@ -2,6 +2,7 @@
 """Render real CLI logs captured on a GitHub Actions runner into terminal-style PNGs."""
 
 import json
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -142,8 +143,9 @@ def render(slide):
     text_width = terminal_width - 2 * TERMINAL_PAD
     wrapped = []
     for raw in raw_lines:
-        for part in wrap_line(raw.rstrip(), WRAP):
-            wrapped.append((part, line_color(raw)))
+        clean_raw = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", raw.rstrip())
+        for part in wrap_line(clean_raw, WRAP):
+            wrapped.append((part, line_color(clean_raw)))
 
     header_top = 32
     title_y = header_top + 29
